@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:* https:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>VaultChain – Decentralised Encrypted File Vault</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b1f33'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-family='Arial' font-size='44' fill='white'%3EV%3C/text%3E%3C/svg%3E">
+<style>
+  :root { --navy:#0b1f33; --teal:#00b8a0; --bg:#f4f7fa; --ink:#1b2b3c; --mute:#5b6b7c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Calibri,"Segoe UI",Arial,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--navy); color:#fff; padding:18px 28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+  header h1 { margin:0; font:700 26px Cambria,Georgia,serif; }
+  header p { margin:2px 0 0; color:#b8c7d6; font-size:14px; }
+  main { max-width:1000px; margin:24px auto; padding:0 16px; }
+  section { background:#fff; border:1px solid #dce4ec; border-radius:10px; padding:20px; margin-bottom:18px; box-shadow:0 2px 6px rgba(0,0,0,.06); }
+  h2 { margin:0 0 12px; font:700 19px Cambria,Georgia,serif; color:var(--navy); }
+  label { display:block; font-size:13px; color:var(--mute); margin:10px 0 4px; }
+  input[type=text], input[type=password], input[type=file] { width:100%; padding:8px; border:1px solid #c5d0db; border-radius:6px; font-size:14px; }
+  button { background:var(--teal); color:#fff; border:0; border-radius:6px; padding:8px 14px; font-size:14px; font-weight:600; cursor:pointer; margin:2px 4px 2px 0; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  header button { background:#fff; color:var(--navy); }
+  #status { padding:12px 14px; border-radius:6px; font-size:14px; background:#e8eef4; min-height:44px; margin-bottom:18px; word-break:break-word; }
+  #status.ok { background:#dcf5ef; color:#0a6b5c; } #status.error { background:#fbe3e3; color:#a02525; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid #e6ecf2; vertical-align:middle; }
+  th { color:var(--mute); font-weight:600; }
+  td button { padding:5px 9px; font-size:12px; margin:2px 3px 2px 0; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; } @media (max-width:700px){ .grid { grid-template-columns:1fr; } }
+  dialog { border:1px solid #dce4ec; border-radius:10px; padding:20px; min-width:320px; }
+  dialog::backdrop { background:rgba(11,31,51,.55); }
+  .scroll { overflow-x:auto; } .hint { font-size:12px; color:var(--mute); margin-top:6px; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>VaultChain</h1><p>Decentralised encrypted file vault · tamper-evident by design</p></div>
+  <div><span id="wallet"></span> <button id="connect">Connect MetaMask</button></div>
+</header>
+<main>
+  <div id="status" role="status">Connect your wallet to begin.</div>
+  <div id="app" hidden>
+    <section>
+      <h2>Store a file</h2>
+      <label for="file">File</label><input id="file" type="file">
+      <label for="pass">Passphrase (derives the AES-256 key; never leaves your browser. You will be asked for it again to decrypt)</label>
+      <input id="pass" type="password" autocomplete="off" placeholder="At least 8 characters">
+      <div class="grid">
+        <div><label for="ipfsApi">IPFS API</label><input id="ipfsApi" type="text" value="http://127.0.0.1:5001"></div>
+        <div><label for="gateway">IPFS gateway</label><input id="gateway" type="text" value="http://127.0.0.1:8080"></div>
+      </div>
+      <p><button id="upload">Encrypt &amp; store</button></p>
+      <p class="hint">The file name and size are recorded on-chain as public metadata. File contents are never stored in plaintext.</p>
+    </section>
+    <section>
+      <h2>My files</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Name</th><th>Size</th><th>Registered</th><th>CID</th><th>SHA-256</th><th>Actions</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <p id="empty" class="hint">No files registered yet.</p>
+      <p class="hint">Tamper test: click Save .enc, modify the saved file yourself, then use Check local copy and select it.</p>
+      <input id="localCopy" type="file" hidden>
+    </section>
+  </div>
+</main>
+<dialog id="passDlg">
+  <form id="passForm">
+    <h2>Passphrase required</h2>
+    <p id="passMsg" class="hint"></p>
+    <input id="passDlgInput" type="password" autocomplete="off" placeholder="Passphrase">
+    <p><button type="submit">Decrypt</button> <button type="button" id="passCancel">Cancel</button></p>
+  </form>
+</dialog>
+<script src="lib/ethers.umd.min.js"></script>
+<script src="js/boot.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

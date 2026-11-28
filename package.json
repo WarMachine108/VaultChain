@@ -1,0 +1,17 @@
+{
+  "name": "vaultchain",
+  "version": "1.0.0",
+  "description": "VaultChain - Decentralised Encrypted File Vault (client-side AES-GCM, SHA-256 on-chain integrity, IPFS)",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "postinstall": "node scripts/vendor.js",
+    "chain": "ganache --wallet.deterministic --chain.chainId 1337 --server.port 8545",
+    "compile": "node scripts/compile.js",
+    "deploy": "node scripts/deploy.js",
+    "test": "node --test",
+    "serve": "http-server frontend -p 8000 -c-1"
+  },
+  "dependencies": { "ethers": "6.13.4" },
+  "devDependencies": { "ganache": "7.9.2", "http-server": "14.1.1", "solc": "0.8.26" }
+}
